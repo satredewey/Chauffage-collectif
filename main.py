@@ -22,7 +22,7 @@ def str2bool(v):
     elif v.lower() in ('no', 'false', 'f', 'n', '0', 'non'):
         return False
     else:
-        raise argparse.ArgumentTypeError(f'Boolean value expected. but got: {v}')
+        raise argparse.ArgumentTypeError('Boolean value expected. but got: {}'.format(v))
 
 
 parser = argparse.ArgumentParser(
@@ -130,7 +130,7 @@ elif args.do_limit_display_fps_to_screen_fps >= args.fps:
     screen_refresh_rate = args.fps
 if not screen_refresh_rate or screen_refresh_rate <= 0:
     screen_refresh_rate = 60
-print(f"Screen refresh rate: {screen_refresh_rate}Hz \n")
+print("Screen refresh rate: {}Hz \n".format(screen_refresh_rate))
 running = True
 simulating = True
 
@@ -225,17 +225,17 @@ def format_seconds(seconds: float) -> str:
     try:
         seconds = int(round(seconds))
     except Exception:
-        print(f"Erreur lors de la conversion du temps : {seconds} secondes. Valeur non convertible en nombre entier.")
+        print("Erreur lors de la conversion du temps : {} secondes. Valeur non convertible en nombre entier.".format(seconds))
         print(Exception)
         return "--:--:--"
     hrs = seconds // 3600
     mins = (seconds % 3600) // 60
     secs = seconds % 60
     if hrs > 0:
-        return f"{hrs:d}h {mins:02d}m {secs:02d}s"
+        return "{}h {:02d}m {:02d}s".format(hrs, mins, secs)
     if mins > 0:
-        return f"{mins:d}m {secs:02d}s"
-    return f"{secs:d}s"
+        return "{}m {:02d}s".format(mins, secs)
+    return "{}s".format(secs)
 
 def display_caption_with_fixed_percentage() -> str:
     '''
@@ -248,7 +248,7 @@ def display_caption_with_fixed_percentage() -> str:
         global_percentage = ((iterations + (iterations_per_cycle * (iterations_counts - 1))) / (args.max_iteration * iterations_per_cycle)) * 100
         percentage_rounded = round(percentage, args.percentage_precision)
         global_percentage_rounded = round(global_percentage, args.percentage_precision)
-        percentage_str = f"- Cycle : {percentage_rounded:.{args.percentage_precision}f}% - Total : {global_percentage_rounded:.{args.percentage_precision}f}%"
+        percentage_str = "- Cycle : {0:.{1}f}% - Total : {2:.{1}f}%".format(percentage_rounded, args.percentage_precision, global_percentage_rounded)
     else:
         percentage_str = ""
     paused_text = "- (PAUSED)" if simulating == False else ""
@@ -256,12 +256,12 @@ def display_caption_with_fixed_percentage() -> str:
     if simulating == False and args.do_display_temp  :
         if mouse_value is not None:
             display_value = round(((mouse_value) * (args.display_max_temp - args.display_min_temp) / 255 + args.display_min_temp), args.display_temp_precision)
-            pixel_text = f"- Pixel sous souris : {display_value:06.{args.display_temp_precision}f}°C"
+            pixel_text = "- Pixel sous souris : {0:06.{1}f}°C".format(display_value, args.display_temp_precision)
         else:
             pixel_text = "- Pixel sous souris : XXX.XX°C"
     else:
         pixel_text = ""
-    caption = f"Chauffage collectif - Cycle {iterations_counts} / {args.max_iteration} - Itération {iteration_display} / {iterations_per_cycle} {percentage_str} {pixel_text} {paused_text}"
+    caption = "Chauffage collectif - Cycle {} / {} - Itération {} / {} {} {} {}".format(iterations_counts, args.max_iteration, iteration_display, iterations_per_cycle, percentage_str, pixel_text, paused_text)
     return caption
 
 def check_json_is_valid(json_file: str) -> tuple[bool, str]:
@@ -297,7 +297,7 @@ def save_data():
         if "grid_list" in cycle_data and isinstance(cycle_data["grid_list"], list):
             cycle_data["grid_list"] = [transpose_grid(grid_state) for grid_state in cycle_data["grid_list"]]
 
-    with open(f"{args.data_save_name}", "w") as f:
+    with open("{}".format(args.data_save_name), "w") as f:
         json.dump(obj=data_to_save, indent=int(args.ident_size_spaces) if args.ident_size_spaces else None, fp=f)
 
 
@@ -311,7 +311,7 @@ def iterate():
     iterations_counts += 1
     iterations = 0
     if args.load_grid_from_file not in ["None", None]:
-        print(f"Initial data loaded from file: {args.load_grid_from_file}")
+        print("Initial data loaded from file: {}".format(args.load_grid_from_file))
         with open(file=args.load_grid_from_file,mode="r") as file:
             data_loaded = json.load(file)
             if "initial_grid" in data_loaded:
@@ -419,15 +419,15 @@ def iterate():
 
     actual_time += time.monotonic_ns() - cycle_start_time
     
-    print(f"Cycle {iterations_counts}:")
-    print(f"    Itérations effectuées : {iterations}.")
-    print(f"    Temps écoulé : {round((actual_time / 1_000_000_000), 2)}s.")
-    print(f"    Itérations /s : {round(iterations / (actual_time / 1_000_000_000), 2)}")
+    print("Cycle {}:".format(iterations_counts))
+    print("    Itérations effectuées : {}.".format(iterations))
+    print("    Temps écoulé : {}s.".format(round((actual_time / 1_000_000_000), 2)))
+    print("    Itérations /s : {}".format(round(iterations / (actual_time / 1_000_000_000), 2)))
 
-    iteration_data_name = f"iteration_{iterations_counts}"
+    iteration_data_name = "iteration_{}".format(iterations_counts)
     current_data["time"]["time_ns"] = copy.deepcopy(actual_time)
     current_data["time"]["time_s"] = copy.deepcopy((actual_time / 1_000_000_000))
-    current_data["iterations_per_seconds"] = copy.deepcopy(float(f"{(round((iterations / (actual_time / 1_000_000_000)), 50)):.10f}"))
+    current_data["iterations_per_seconds"] = copy.deepcopy(float("{:.10f}".format(round((iterations / (actual_time / 1_000_000_000)), 50))))
     borders_total = 0
     for l in range(height):
         for c in range(width):
@@ -444,9 +444,9 @@ def iterate():
     current_data["grid_average_final"]["borders"] = copy.deepcopy(borders_average)
     current_data["grid_average_final"]["interior"] = copy.deepcopy(interior_average)
     current_data["grid_average_final"]["difference"] = copy.deepcopy(abs(borders_average - interior_average))
-    print(f"    Température moyenne bordures : {round(borders_average, 2)}°C.")
-    print(f"    Température moyenne intérieur : {round(interior_average, 2)}°C.")
-    print(f"    Différence de température : {round(abs(borders_average - interior_average), 2)}°C.\n")
+    print("    Température moyenne bordures : {}°C.".format(round(borders_average, 2)))
+    print("    Température moyenne intérieur : {}°C.".format(round(interior_average, 2)))
+    print("    Différence de température : {}°C.\n".format(round(abs(borders_average - interior_average), 2)))
     all_data[iteration_data_name] = current_data
 
 while (iterations_counts <= (max_iteration - 1)) and (running  ):
@@ -470,14 +470,14 @@ else:
 
 
 print("\n\nSimulation terminée.")
-print(f"    Données sauvegardées dans le fichier : '{args.data_save_name}'.")
-print(f"    Itérations totales effectuées : {total_iterations}.")
-print(f"    Temps total écoulé : {round((total_time_ns / 1_000_000_000), 2):.2f}s.")
-print(f"    Itérations totales /s : {round(total_iterations_per_seconds, 2):.2f}")
+print("    Données sauvegardées dans le fichier : '{}'.".format(args.data_save_name))
+print("    Itérations totales effectuées : {}.".format(total_iterations))
+print("    Temps total écoulé : {:.2f}s.".format(round((total_time_ns / 1_000_000_000), 2)))
+print("    Itérations totales /s : {:.2f}".format(round(total_iterations_per_seconds, 2)))
 if args.do_limit_fps  :
-    print(f"        Objectif : {args.fps:.2f} itérations /s.")
-    print(f"        Ecart : {abs(round(total_iterations_per_seconds - args.fps, 2)):.2f} itérations /s.")
-print(f"    Taille de la grille : {width} x {height} pixels.")
+    print("        Objectif : {:.2f} itérations /s.".format(args.fps))
+    print("        Ecart : {:.2f} itérations /s.".format(abs(round(total_iterations_per_seconds - args.fps, 2))))
+print("    Taille de la grille : {} x {} pixels.".format(width, height))
 
 
 all_data["general_info"]["total_time"]["time_ns"] = copy.deepcopy(total_time_ns)
@@ -496,10 +496,10 @@ while True:
         break
     json_save_status = check_json_is_valid(json_file=str(args.data_save_name))
     if json_save_status[0]  :
-        print(f"Données correctement sauvegardées dans '{os.path.join(os.path.dirname(os.path.abspath(__file__)), args.data_save_name)}'.")
+        print("Données correctement sauvegardées dans '{}'.".format(os.path.join(os.path.dirname(os.path.abspath(__file__)), args.data_save_name)))
         break
     else:
-        print(f"Erreur lors de la sauvegarde : {json_save_status[1]}")
+        print("Erreur lors de la sauvegarde : {}".format(json_save_status[1]))
         time.sleep(0.5)
         save_data()
 
