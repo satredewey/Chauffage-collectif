@@ -9,9 +9,9 @@ clear
 python3 main.py \
     --height 3 \
     --width 4 \
-    --pixel_size 25 \
+    --pixel_size 200 \
     --do_auto_resize_pixels True \
-    --iterations_per_cycle 200000 \
+    --iterations_per_cycle 500000 \
     --max_iteration 5 \
     --do_wait_time False \
     --wait_time 2 \
@@ -23,7 +23,7 @@ python3 main.py \
     --data_save_name "data.json" \
     --do_display_percentage True \
     --percentage_precision 2 \
-    --do_gray_colors False \
+    --do_gray_colors True \
     --do_display_temp True \
     --display_temp_precision 2 \
     --display_max_temp 255 \
